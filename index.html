@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Web Mobile Game Prompt Generator (Pro Light Mode)</title>
+  <style>
+    :root {
+      --bg-color: #f8fafc;
+      --panel-bg: #ffffff;
+      --border-color: #e2e8f0;
+      --border-hover: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-light: #eff6ff;
+      --success: #16a34a;
+      --code-bg: #f1f5f9;
+      --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+      --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.07), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+      --shadow-focus: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      line-height: 1.5;
+      padding: 2rem;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+
+    header h1 {
+      font-size: 2.4rem;
+      color: var(--accent);
+      margin-bottom: 0.5rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+    }
+
+    header p {
+      color: var(--text-muted);
+      font-size: 1.05rem;
+    }
+
+    .container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+      max-width: 1440px;
+      margin: 0 auto;
+    }
+
+    @media (max-width: 1024px) {
+      .container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--panel-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 2rem;
+      box-shadow: var(--shadow-md);
+      max-height: 86vh;
+      overflow-y: auto;
+    }
+
+    h2 {
+      font-size: 1.25rem;
+      border-bottom: 2px solid var(--accent-light);
+      padding-bottom: 0.6rem;
+      margin-top: 1.75rem;
+      margin-bottom: 1.25rem;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    h2:first-of-type {
+      margin-top: 0;
+    }
+
+    .form-group {
+      margin-bottom: 1.35rem;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 0.45rem;
+      font-size: 0.9rem;
+      color: var(--text-main);
+    }
+
+    .hint {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 0.5rem;
+      display: block;
+    }
+
+    /* --- STYLED TEXT INPUTS & SELECT DROPDOWNS --- */
+    input[type="text"],
+    select {
+      width: 100%;
+      padding: 0.7rem 0.95rem;
+      background-color: var(--panel-bg);
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.95rem;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.2s ease;
+    }
+
+    input[type="text"]:hover,
+    select:hover {
+      border-color: #94a3b8;
+    }
+
+    input[type="text"]:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: var(--shadow-focus);
+    }
+
+    /* Custom SVG Arrow for Dropdowns */
+    select {
+      appearance: none;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+      background-repeat: no-repeat;
+      background-position: right 0.85rem center;
+      background-size: 1.1em;
+      padding-right: 2.75rem;
+      cursor: pointer;
+    }
+
+    /* --- STYLED CUSTOM CHECKBOXES & RADIO BUTTONS --- */
+    .checkbox-group, .radio-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-top: 0.6rem;
+    }
+
+    .checkbox-item, .radio-item {
+      display: inline-flex;
+      align-items: center;
+      cursor: pointer;
+      user-select: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--text-main);
+      transition: color 0.15s ease;
+    }
+
+    .checkbox-item:hover, .radio-item:hover {
+      color: var(--accent);
+    }
+
+    /* Hide Native Inputs */
+    .checkbox-item input[type="checkbox"],
+    .radio-item input[type="radio"] {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    /* Custom Checkbox Box */
+    .custom-checkbox {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 1.25rem;
+      height: 1.25rem;
+      margin-right: 0.55rem;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 5px;
+      background-color: var(--panel-bg);
+      box-shadow: var(--shadow-sm);
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      flex-shrink: 0;
+    }
+
+    .checkbox-item:hover .custom-checkbox {
+      border-color: #94a3b8;
+    }
+
+    .checkbox-item input[type="checkbox"]:focus + .custom-checkbox {
+      box-shadow: var(--shadow-focus);
+      border-color: var(--accent);
+    }
+
+    .checkbox-item input[type="checkbox"]:checked + .custom-checkbox {
+      background-color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    /* Checkmark Icon inside Box */
+    .custom-checkbox::after {
+      content: "";
+      width: 0.35rem;
+      height: 0.65rem;
+      border: solid white;
+      border-width: 0 2px 2px 0;
+      transform: rotate(45deg) scale(0);
+      transition: transform 0.15s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      margin-bottom: 0.15rem;
+    }
+
+    .checkbox-item input[type="checkbox"]:checked + .custom-checkbox::after {
+      transform: rotate(45deg) scale(1);
+    }
+
+    /* Custom Radio Circle */
+    .custom-radio {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 1.25rem;
+      height: 1.25rem;
+      margin-right: 0.55rem;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 50%;
+      background-color: var(--panel-bg);
+      box-shadow: var(--shadow-sm);
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      flex-shrink: 0;
+    }
+
+    .radio-item:hover .custom-radio {
+      border-color: #94a3b8;
+    }
+
+    .radio-item input[type="radio"]:focus + .custom-radio {
+      box-shadow: var(--shadow-focus);
+      border-color: var(--accent);
+    }
+
+    .radio-item input[type="radio"]:checked + .custom-radio {
+      border-color: var(--accent);
+    }
+
+    /* Radio Dot */
+    .custom-radio::after {
+      content: "";
+      width: 0.6rem;
+      height: 0.6rem;
+      background-color: var(--accent);
+      border-radius: 50%;
+      transform: scale(0);
+      transition: transform 0.15s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .radio-item input[type="radio"]:checked + .custom-radio::after {
+      transform: scale(1);
+    }
+
+    /* --- GUIDED PITCH BUILDER --- */
+    .guided-box {
+      background: var(--accent-light);
+      border: 1px solid #dbeafe;
+      padding: 1.25rem;
+      border-radius: 12px;
+      margin-bottom: 1.5rem;
+      box-shadow: inset 0 2px 4px 0 rgba(0, 0, 0, 0.02);
+    }
+
+    .guided-box label {
+      color: #1e40af;
+    }
+
+    /* Output Panel */
+    .output-panel {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .output-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+      border-bottom: 2px solid var(--accent-light);
+      padding-bottom: 0.6rem;
+    }
+
+    .output-header h2 {
+      margin: 0;
+      border: none;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .edit-badge {
+      font-size: 0.75rem;
+      background: var(--accent-light);
+      color: var(--accent);
+      padding: 0.2rem 0.6rem;
+      border-radius: 20px;
+      font-weight: 600;
+      border: 1px solid #bfdbfe;
+    }
+
+    .btn-copy {
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      padding: 0.65rem 1.35rem;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      box-shadow: 0 2px 4px rgba(37, 99, 235, 0.2);
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .btn-copy:hover {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 8px rgba(37, 99, 235, 0.25);
+    }
+
+    .btn-copy:active {
+      transform: translateY(0);
+    }
+
+    .btn-copy.copied {
+      background: var(--success);
+      box-shadow: 0 2px 4px rgba(22, 163, 74, 0.2);
+    }
+
+    /* EDITABLE TEXTAREA FOR PROMPT */
+    #markdown-output {
+      background: var(--code-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 1.35rem;
+      overflow-y: auto;
+      flex-grow: 1;
+      white-space: pre-wrap;
+      font-family: "Fira Code", Consolas, Monaco, monospace;
+      font-size: 0.85rem;
+      line-height: 1.55;
+      color: #334155;
+      resize: none;
+      width: 100%;
+      min-height: 400px;
+      transition: background 0.2s, border-color 0.2s, box-shadow 0.2s;
+    }
+
+    #markdown-output:hover {
+      border-color: #cbd5e1;
+    }
+
+    #markdown-output:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: #ffffff;
+      box-shadow: var(--shadow-focus);
+      color: #0f172a;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>🎮 Game Prompt Generator</h1>
+    <p>Configure your game mechanics on the left, your custom AI prompt will generate live on the right!</p>
+  </header>
+
+  <div class="container">
+    <div class="panel" id="form-panel">
+      
+      <h2>1. Game Concept & Overview</h2>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="title">Game Title</label>
+          <input type="text" id="title" value="Neon Orbit Dodge">
+        </div>
+        <div class="form-group">
+          <label for="genre">Genre</label>
+          <select id="genre">
+            <option value="Arcade Dodge / Survival" selected>Arcade Dodge / Survival</option>
+            <option value="Endless Runner">Endless Runner</option>
+            <option value="Platformer (Side-Scroller)">Platformer (Side-Scroller)</option>
+            <option value="Top-Down Space Shooter">Top-Down Space Shooter</option>
+            <option value="Falling Block Catcher">Falling Block Catcher</option>
+            <option value="Brick Breaker / Arkanoid">Brick Breaker / Arkanoid</option>
+            <option value="Physics / Stacking Puzzle">Physics / Stacking Puzzle</option>
+            <option value="Flappy Bird Clone">Flappy Bird Clone</option>
+            <option value="Snake / Arena Growth">Snake / Arena Growth</option>
+            <option value="Precision Lander / Thrust Control">Precision Lander (Thrust Control)</option>
+            <option value="Clicker / Idle Game">Clicker / Idle Game</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Target Orientation</label>
+        <div class="radio-group">
+          <label class="radio-item">
+            <input type="radio" name="orientation" value="Portrait (Vertical)" checked>
+            <span class="custom-radio"></span>
+            Portrait (Vertical)
+          </label>
+          <label class="radio-item">
+            <input type="radio" name="orientation" value="Landscape (Horizontal)">
+            <span class="custom-radio"></span>
+            Landscape (Horizontal)
+          </label>
+        </div>
+      </div>
+
+      <div class="guided-box">
+        <label>🎯 Quick Pitch Builder</label>
+        <span class="hint">We auto-filled suggestions based on your genre, but feel free to tweak them:</span>
+        <div class="form-group" style="margin-top: 0.6rem; margin-bottom: 0.85rem;">
+          <label for="pitch-player" style="font-size: 0.8rem; color: #475569;">1. You play as a...</label>
+          <input type="text" id="pitch-player" value="glowing neon spaceship">
+        </div>
+        <div class="form-group" style="margin-bottom: 0.85rem;">
+          <label for="pitch-obstacle" style="font-size: 0.8rem; color: #475569;">2. Your main goal is to avoid/destroy...</label>
+          <input type="text" id="pitch-obstacle" value="incoming red asteroids">
+        </div>
+        <div class="form-group" style="margin-bottom: 0;">
+          <label for="pitch-bonus" style="font-size: 0.8rem; color: #475569;">3. While trying to collect/achieve...</label>
+          <input type="text" id="pitch-bonus" value="golden energy stars for bonus points">
+        </div>
+      </div>
+
+      <h2>2. Tailored Rules & Progression</h2>
+      <div class="form-group">
+        <label for="progression">How does the game get harder? (Tailored to Genre)</label>
+        <select id="progression"></select>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="scoring">How do you score?</label>
+          <select id="scoring"></select>
+        </div>
+        <div class="form-group">
+          <label for="loss-condition">How do you lose?</label>
+          <select id="loss-condition"></select>
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-top: 1rem;">
+        <label class="checkbox-item">
+          <input type="checkbox" id="highscore" checked>
+          <span class="custom-checkbox"></span>
+          Save High Score in browser (`localStorage`)
+        </label>
+      </div>
+
+      <h2>3. Controls & Aesthetics</h2>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="control-scheme">Touch Controls</label>
+          <select id="control-scheme">
+            <option value="Tap anywhere on screen to jump / change direction">Tap anywhere on screen</option>
+            <option value="Tap left half of screen to move left, right half for right">Left / Right screen taps</option>
+            <option value="Swipe Up/Down/Left/Right to dash or change lanes">Swipe gestures</option>
+            <option value="Drag finger anywhere and player smoothly follows">Drag & follow finger</option>
+            <option value="On-screen virtual left/right buttons at the bottom">On-screen virtual buttons</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="theme">Visual Theme & Palette</label>
+          <select id="theme">
+            <option value="Cyberpunk Neon (Dark blue space, glowing cyan & magenta lasers)">Cyberpunk Neon (Glowing Lasers)</option>
+            <option value="Vaporwave / Synthwave (Sunset pinks, cyan grid lines, purple twilight)">Vaporwave / Synthwave (80s Sunset)</option>
+            <option value="8-Bit Retro Arcade (Bright blocky primary colors, classic pixel vibe)">8-Bit Retro Arcade (Blocky Primary)</option>
+            <option value="Game Boy Classic (4-shade monochromatic lime green palette)">Game Boy Classic (4-Shade Lime)</option>
+            <option value="Cozy Cottagecore / Pastel (Soft sage greens, warm cream, gentle pinks)">Cozy Cottagecore (Soft Pastels)</option>
+            <option value="Comic Book Pop Art (Bold black outlines, high-contrast halftone colors)">Comic Book Pop Art (Bold Halftones)</option>
+            <option value="Monochromatic Noir (Stark high-contrast black, white, and gray silhouettes)">Monochromatic Noir (Stark B&W)</option>
+            <option value="Hand-Drawn Doodle (Graphite sketch lines on lined notebook paper background)">Hand-Drawn Doodle (Notebook Paper)</option>
+            <option value="Candy Sugar Rush (Vibrant glossy bubblegum pink, cyan, and yellow)">Candy Sugar Rush (Glossy Vibrant)</option>
+            <option value="Minimalist Flat (Clean geometric shapes, muted modern slate tones)">Minimalist Flat (Clean Geometry)</option>
+            <option value="Dark Mode Sci-Fi (Deep pitch black, crisp titanium white & crimson accents)">Dark Mode Sci-Fi (Crimson & Titanium)</option>
+            <option value="Glitch Art / Cyber Sigma (Neon green terminals, chromatic aberration artifacts)">Glitch Art / Terminal (Chrominance)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Visual Polish ("Juice")</label>
+        <div class="checkbox-group">
+          <label class="checkbox-item">
+            <input type="checkbox" class="juice-cb" value="Particle Bursts on explosions/collections" checked>
+            <span class="custom-checkbox"></span>
+            Particle Bursts
+          </label>
+          <label class="checkbox-item">
+            <input type="checkbox" class="juice-cb" value="Screen Shake on collision" checked>
+            <span class="custom-checkbox"></span>
+            Screen Shake
+          </label>
+          <label class="checkbox-item">
+            <input type="checkbox" class="juice-cb" value="Floating +1 / +5 Score Popups" checked>
+            <span class="custom-checkbox"></span>
+            Score Popups
+          </label>
+          <label class="checkbox-item">
+            <input type="checkbox" class="juice-cb" value="Fading motion trail behind player" checked>
+            <span class="custom-checkbox"></span>
+            Motion Trail
+          </label>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="panel output-panel">
+      <div class="output-header">
+        <h2>Generated Prompt <span class="edit-badge">✏️ Fully Editable</span></h2>
+        <button class="btn-copy" id="copy-btn">📋 Copy Prompt</button>
+      </div>
+      <textarea id="markdown-output" spellcheck="false">Generating markdown...</textarea>
+    </div>
+  </div>
+
+  <script>
+    // Configuration dictionary for tailored genre rules
+    const genreConfig = {
+      "Arcade Dodge / Survival": {
+        player: "glowing neon orb", obstacle: "incoming red lasers", bonus: "energy stars for bonus points",
+        progression: [
+          "More obstacles spawn and movement speed increases every 10 seconds.",
+          "Bullet-hell patterns emerge with narrower safe zones over time.",
+          "Enemies begin homing in on the player's last known position."
+        ],
+        scoring: [
+          "+1 point per second survived, +5 for collectibles.",
+          "+10 points per obstacle successfully dodged at close range.",
+          "Score multiplier increases the longer you go without taking damage."
+        ],
+        loss: [
+          "Sudden Death: 1-Hit Game Over on any collision.",
+          "3 Lives System: Lose a heart on collision (❤️❤️❤️).",
+          "60-Second Time Attack Rush: Survive and get maximum score before time expires."
+        ]
+      },
+      "Endless Runner": {
+        player: "speedy cyborg runner", obstacle: "bottomless pits and laser barriers", bonus: "floating gold coins",
+        progression: [
+          "Forward running speed accelerates steadily over time.",
+          "Obstacles spawn in denser, trickier clusters requiring quick reflexes.",
+          "Moving platforms and disappearing terrain begin appearing."
+        ],
+        scoring: [
+          "+1 point per meter traveled, +5 points per coin collected.",
+          "Combo multiplier for catching consecutive coins without missing.",
+          "+25 bonus points for performing near-miss dodges."
+        ],
+        loss: [
+          "1-Hit Sudden Death: Tripping on a barrier or falling into a pit.",
+          "Stamina Depletion: Must constantly collect energy or slow to a halt.",
+          "3-Collision Limit before the chasing enemy catches you."
+        ]
+      },
+      "Platformer (Side-Scroller)": {
+        player: "pixelated hero", obstacle: "patrolling slimes and spikes", bonus: "keys and hidden gems",
+        progression: [
+          "Platforms get smaller and further apart, requiring precise jumps.",
+          "Enemies move faster and begin shooting projectiles.",
+          "Rising lava from the bottom forces the player to climb faster."
+        ],
+        scoring: [
+          "+10 points for stomping on enemies, +50 per gem found.",
+          "Level completion time bonus (faster completion = higher score).",
+          "+100 points for reaching the end-of-level flag."
+        ],
+        loss: [
+          "Falling into a bottomless hazard or pit.",
+          "Losing all 3 Heart Containers (❤️❤️❤️) from enemy attacks.",
+          "Level timer hits 0 before reaching the exit."
+        ]
+      },
+      "Top-Down Space Shooter": {
+        player: "starfighter ship", obstacle: "alien attack squadrons", bonus: "weapon upgrades and shields",
+        progression: [
+          "Enemy waves get larger and shoot denser projectile formations.",
+          "A massive Boss Ship with unique attack patterns spawns every 5 waves.",
+          "Asteroid fields drift across the screen, limiting movement space."
+        ],
+        scoring: [
+          "+10 points per basic enemy destroyed, +100 per boss defeated.",
+          "Combo chain multiplier for consecutive kills without taking damage.",
+          "+50 points for catching falling supply drops."
+        ],
+        loss: [
+          "Ship armor depleted (0 HP) after taking enemy hits.",
+          "Letting more than 5 enemy ships breach the bottom of the screen.",
+          "Collision with a massive asteroid or boss unit."
+        ]
+      },
+      "Falling Block Catcher": {
+        player: "sliding collection paddle", obstacle: "falling bombs and poison flasks", bonus: "falling fruit and gems",
+        progression: [
+          "Items fall at increasingly fast terminal velocities over time.",
+          "Decoy/bomb items mix heavily with good items in rapid succession.",
+          "The player's catching paddle shrinks slightly every 30 seconds."
+        ],
+        scoring: [
+          "+1 point per good item caught, +10 for rare glowing items.",
+          "Catch streak multiplier (resets if a good item hits the floor).",
+          "Time-based: Score as much as possible in a 90-second rush."
+        ],
+        loss: [
+          "Catching a single explosive bomb item (Instant Game Over).",
+          "Letting 3 valuable good items fall past the paddle onto the floor.",
+          "Timer reaches zero."
+        ]
+      },
+      "Brick Breaker / Arkanoid": {
+        player: "energy paddle and bouncing ball", obstacle: "unbreakable metal bricks", bonus: "multi-ball and laser power-ups",
+        progression: [
+          "Ball velocity increases slightly with every brick destroyed.",
+          "Bricks begin descending one row closer to the paddle every 15 seconds.",
+          "Armored bricks appear that require 3 hits to shatter."
+        ],
+        scoring: [
+          "+10 points per standard brick, +30 per colored armor brick.",
+          "Combo multiplier for bouncing between multiple bricks without hitting the paddle.",
+          "+100 points for clearing an entire board formation."
+        ],
+        loss: [
+          "Letting the ball fall past the bottom paddle (Lose 1 of 3 lives).",
+          "The descending brick ceiling reaches the paddle's level.",
+          "Running out of time on a timed puzzle board."
+        ]
+      },
+      "Physics / Stacking Puzzle": {
+        player: "crane dropping geometric blocks", obstacle: "unstable swaying balance", bonus: "perfectly aligned placement blocks",
+        progression: [
+          "The drop crane sways back and forth at increasing speeds.",
+          "Blocks shrink in size and change to odd, irregular shapes.",
+          "Simulated crosswinds push falling blocks left or right."
+        ],
+        scoring: [
+          "+10 points per successfully stacked block without tipping.",
+          "+50 bonus points for a 'Perfect Drop' (dead center alignment).",
+          "Score based on total tower height achieved in meters."
+        ],
+        loss: [
+          "The tower loses balance and topples over.",
+          "Dropping 3 blocks off the side of the platform.",
+          "Tower crosses the red instability threshold line."
+        ]
+      },
+      "Flappy Bird Clone": {
+        player: "clumsy flying bird/ship", obstacle: "vertical green pipes with narrow gaps", bonus: "floating rings to fly through",
+        progression: [
+          "Forward scrolling speed increases steadily.",
+          "The vertical gap between pipes gets narrower and shifts rapidly up/down.",
+          "Pipes begin moving vertically while you approach them."
+        ],
+        scoring: [
+          "+1 point for every pipe gate successfully passed.",
+          "+5 bonus points for grabbing coins floating in dangerous positions.",
+          "+2 points for grazing the pipe edges without crashing (Daredevil bonus)."
+        ],
+        loss: [
+          "1-Hit Sudden Death: Touching any pipe or obstacle.",
+          "Colliding with the floor or flying too high into the ceiling.",
+          "Stamina drain: Must flap through energy rings to stay airborne."
+        ]
+      },
+      "Snake / Arena Growth": {
+        player: "hungry cyber-serpent", obstacle: "your own growing tail and arena walls", bonus: "glowing data apples",
+        progression: [
+          "Snake movement speed increases incrementally with every item eaten.",
+          "Obstacle walls dynamically spawn inside the arena as you grow.",
+          "Food begins spawning in dangerous, tight corners."
+        ],
+        scoring: [
+          "+10 points per apple consumed.",
+          "Length multiplier: Score grows faster the longer your tail is.",
+          "Speed run bonus for eating food within 3 seconds of spawning."
+        ],
+        loss: [
+          "Colliding head-first into your own body/tail.",
+          "Crashing into the outer arena perimeter walls.",
+          "Colliding with dynamically spawned arena obstacles."
+        ]
+      },
+      "Precision Lander / Thrust Control": {
+        player: "lunar landing module", obstacle: "jagged mountain terrain and gravity", bonus: "fuel canisters and designated landing pads",
+        progression: [
+          "Gravity pull increases, requiring more fuel to stay afloat.",
+          "Landing pads get smaller and are surrounded by jagged hazards.",
+          "Crosswinds push the lander laterally, requiring directional counter-thrust."
+        ],
+        scoring: [
+          "+100 points for a soft landing (velocity below safe threshold).",
+          "+500 bonus points for landing dead-center on the glowing bullseye.",
+          "Remaining fuel conversion bonus added to score upon landing."
+        ],
+        loss: [
+          "Crashing into the terrain at high velocity (Speed too fast).",
+          "Running completely out of fuel mid-air and plummeting.",
+          "Landing outside the designated horizontal landing zone."
+        ]
+      },
+      "Clicker / Idle Game": {
+        player: "energy mining core", obstacle: "upgrade costs scaling exponentially", bonus: "golden multiplier popups",
+        progression: [
+          "Upgrade costs scale exponentially (10x, 100x, 1000x).",
+          "New automation tiers unlock as total lifetime energy increases.",
+          "Temporary cooldown hazards freeze production unless tapped."
+        ],
+        scoring: [
+          "Total energy generated over time (Display in K, M, B, T notations).",
+          "Clicks Per Second (CPS) rate and automated generation rate.",
+          "Number of prestige resets achieved."
+        ],
+        loss: [
+          "No win/loss: Endless growth and optimization loop.",
+          "60-Second Rush: Generate as much currency as possible before time expires.",
+          "Core Overheat: Must balance clicking speed with heat dissipation."
+        ]
+      }
+    };
+
+    const genreSelect = document.getElementById('genre');
+    const progressionSelect = document.getElementById('progression');
+    const scoringSelect = document.getElementById('scoring');
+    const lossSelect = document.getElementById('loss-condition');
+    
+    const pitchPlayer = document.getElementById('pitch-player');
+    const pitchObstacle = document.getElementById('pitch-obstacle');
+    const pitchBonus = document.getElementById('pitch-bonus');
+    
+    const formInputs = document.querySelectorAll('input, select');
+    const outputEl = document.getElementById('markdown-output');
+    const copyBtn = document.getElementById('copy-btn');
+
+    // Populate dropdowns based on genre selection
+    function updateGenreRules() {
+      const selectedGenre = genreSelect.value;
+      const config = genreConfig[selectedGenre];
+
+      if (config) {
+        pitchPlayer.value = config.player;
+        pitchObstacle.value = config.obstacle;
+        pitchBonus.value = config.bonus;
+
+        const populateSelect = (selectEl, optionsArray) => {
+          selectEl.innerHTML = '';
+          optionsArray.forEach(opt => {
+            const option = document.createElement('option');
+            option.value = opt;
+            option.textContent = opt;
+            selectEl.appendChild(option);
+          });
+        };
+
+        populateSelect(progressionSelect, config.progression);
+        populateSelect(scoringSelect, config.scoring);
+        populateSelect(lossSelect, config.loss);
+      }
+      generateMarkdown();
+    }
+
+    function generateMarkdown() {
+      const title = document.getElementById('title').value || 'Untitled Game';
+      const genre = genreSelect.value;
+      const orientation = document.querySelector('input[name="orientation"]:checked').value;
+      
+      const player = pitchPlayer.value || 'player';
+      const obstacle = pitchObstacle.value || 'obstacles';
+      const bonus = pitchBonus.value || 'bonuses';
+      const pitch = `A fast-paced ${genre.toLowerCase()} game where you control a ${player} to avoid/destroy ${obstacle}, while trying to collect/achieve ${bonus}.`;
+
+      const progression = progressionSelect.value;
+      const scoring = scoringSelect.value;
+      const lossCondition = lossSelect.value;
+      const highscore = document.getElementById('highscore').checked ? '[x]' : '[ ]';
+      
+      const controlScheme = document.getElementById('control-scheme').value;
+      const theme = document.getElementById('theme').value;
+      
+      const juiceCheckboxes = document.querySelectorAll('.juice-cb:checked');
+      const juiceList = Array.from(juiceCheckboxes).map(cb => `- [x] ${cb.value}`).join('\n') || '- [ ] No extra visual effects selected.';
+
+      const md = `# 🎮 Single-File Web Mobile Game Specification
+Build this game as a single HTML file based on my specification framework below.
+
+---
+
+## 📋 Section 1: Game Concept & Overview
+* **Game Title:** ${title}
+* **Genre:** ${genre}
+* **Target Orientation:** ${orientation}
+* **One-Sentence Pitch:** ${pitch}
+
+### 🔄 Core Game Loop
+* **Start:** Tap anywhere on the title screen to immediately launch the round.
+* **Action:** ${controlScheme}. Prevent double-tap zooming or scrolling.
+* **Progression:** ${progression}
+
+### 🏆 Scoring & Win/Loss Conditions
+* **Scoring System:** ${scoring}
+* **Loss Condition:** ${lossCondition}
+* **High Score Persistence:** ${highscore} Save high score locally in the browser (\`localStorage\`).
+
+---
+
+## 📱 Section 2: Mobile-First Controls & Interaction
+* **Primary Control Scheme:** ${controlScheme}.
+* **Responsiveness:** Controls must feel instant and tactile with zero input lag. Ensure touch events call \`e.preventDefault()\` to stop browser gestures.
+
+---
+
+## 🎨 Section 3: Visual Design & Aesthetics (No External Assets)
+*All visuals must be rendered procedurally using HTML5 Canvas 2D graphics, CSS3 styling, or Unicode emojis. No external PNG/JPG files!*
+
+### 🌈 Color Palette & Vibe
+* **Theme / Vibe:** ${theme}.
+* **Clarity:** Ensure high contrast between the background, the player, obstacles, and collectibles so gameplay is readable on small mobile screens.
+
+### ✨ Visual Polish ("Juice")
+${juiceList}
+
+---
+
+## 🔊 Section 4: Audio & Sound Effects (Web Audio API)
+*Use the browser's built-in Web Audio API to generate synthesized retro sound effects procedurally.*
+
+### 🎶 Required Sound Events
+* **Move / Action SFX:** Short, responsive synthesized sound (e.g., pitch slide or crisp tap beep).
+* **Collect / Score SFX:** Pleasant two-tone cheerful chime in a major scale.
+* **Game Over / Damage SFX:** Low, descending sawtooth crash or buzz sound.
+* **Audio Accessibility:** Include an on-screen mute/unmute toggle button (🔊/🔇). Ensure the Web Audio Context resumes only after the user's first touch/click to adhere to mobile browser autoplay policies.
+
+---
+
+## 🖥️ Section 5: User Interface (UI) & Game States
+1. **Main Menu / Title Screen:** Display bold game title, high score, and a clear "Tap Anywhere to Start" call to action. Include a 1-line simple instruction.
+2. **In-Game HUD:** Render current score cleanly at the top center. Include lives/timer if applicable, and the mute toggle button.
+3. **Game Over Screen:** Translucently overlay the canvas. Display Final Score and High Score (with "NEW HIGH SCORE!" banner if beaten). Provide a large, easy-to-tap "Play Again" button.
+*Note: Implement menu UI overlay elements using clean HTML/CSS over the canvas where appropriate for crisp mobile rendering.*
+
+---
+
+## ⚙️ Section 6: Technical Requirements for Gemini (DO NOT EDIT)
+**TO THE AI GENERATOR (GEMINI):**
+When generating the game from this specification, you must strictly adhere to the following technical architecture:
+
+1. **Single File Delivery:** Output EXACTLY ONE valid HTML file (\`index.html\`). All CSS must be inside \`<style>\` tags, and all JavaScript must be inside \`<script>\` tags. Do not reference external stylesheets, scripts, images, or audio files. Write complete, production-ready code without placeholder comments like \`// TODO\`.
+2. **Mobile Viewport & Touch Optimization:**
+   - Include \`<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">\`.
+   - Apply CSS: \`body, html { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background-color: #000; touch-action: none; user-select: none; -webkit-user-select: none; }\`.
+   - Prevent default touch behaviors (\`e.preventDefault()\`) on canvas event listeners (\`touchstart\`, \`touchmove\`, \`touchend\`) to stop page scrolling, pull-to-refresh, or accidental zooming while playing.
+3. **Canvas & Responsive Scaling:**
+   - Use an HTML5 \`<canvas>\` element for rendering the gameplay.
+   - Dynamically resize the canvas to match \`window.innerWidth\` and \`window.innerHeight\` on load and resize, or maintain a fixed aspect ratio centered with letterboxing/pillarboxing.
+   - Handle High-DPI / Retina displays by scaling canvas \`width\`/\`height\` by \`window.devicePixelRatio\` and using \`ctx.scale()\`.
+4. **Game Loop Performance:**
+   - Use \`window.requestAnimationFrame()\` for the main rendering loop.
+   - Implement delta time (\`dt\`) calculation to ensure game physics remain identical across different screen refresh rates (60Hz, 90Hz, 120Hz).
+5. **Procedural Web Audio API:**
+   - Implement an AudioController using \`new (window.AudioContext || window.webkitAudioContext)()\`.
+   - Ensure the AudioContext is resumed/created inside a user interaction event listener (\`touchstart\`/\`click\`) to comply with browser autoplay restrictions.
+   - Create functions for distinct sound effects using oscillators (\`sine\`, \`square\`, \`sawtooth\`, \`triangle\`) and gain nodes for envelopes.
+6. **Code Structure:**
+   - Structure JS using clear classes or modules (e.g., \`Game\`, \`Player\`, \`Obstacle\`, \`Particle\`, \`AudioController\`, \`UI\`).
+   - Include clean comments explaining game configuration variables (speeds, spawn rates, colors) at the top of the script for easy tweaking.`;
+
+      // Set value of textarea instead of textContent
+      outputEl.value = md;
+    }
+
+    // Event listener for genre change to update tailored rules
+    genreSelect.addEventListener('change', updateGenreRules);
+
+    // Attach event listeners to all inputs to update live preview
+    formInputs.forEach(input => {
+      input.addEventListener('input', generateMarkdown);
+      input.addEventListener('change', generateMarkdown);
+    });
+
+    // Copy to Clipboard logic (now copies .value from the editable textarea)
+    copyBtn.addEventListener('click', () => {
+      navigator.clipboard.writeText(outputEl.value).then(() => {
+        copyBtn.textContent = '✅ Copied to Clipboard!';
+        copyBtn.classList.add('copied');
+        setTimeout(() => {
+          copyBtn.textContent = '📋 Copy Prompt';
+          copyBtn.classList.remove('copied');
+        }, 2500);
+      });
+    });
+
+    // Initial render setup
+    updateGenreRules();
+  </script>
+</body>
+</html>
