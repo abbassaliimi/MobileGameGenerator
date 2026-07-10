@@ -412,7 +412,7 @@
             <option value="Arcade Dodge / Survival" selected>Arcade Dodge / Survival</option>
             <option value="Endless Runner">Endless Runner</option>
             <option value="Platformer (Side-Scroller)">Platformer (Side-Scroller)</option>
-            <option value="Top-Down Space Shooter">Top-Down Space Shooter</option>
+            <option value="Top-Down Shooter">Top-Down Shooter</option>
             <option value="Falling Block Catcher">Falling Block Catcher</option>
             <option value="Brick Breaker / Arkanoid">Brick Breaker / Arkanoid</option>
             <option value="Physics / Stacking Puzzle">Physics / Stacking Puzzle</option>
@@ -448,16 +448,16 @@
           <input type="text" id="pitch-player" value="glowing neon spaceship">
         </div>
         <div class="form-group" style="margin-bottom: 0.85rem;">
-          <label for="pitch-obstacle" style="font-size: 0.8rem; color: #475569;">2. Your main goal is to avoid/destroy...</label>
+          <label for="pitch-obstacle" style="font-size: 0.8rem; color: #475569;">2. Your main goal is to avoid...</label>
           <input type="text" id="pitch-obstacle" value="incoming red asteroids">
         </div>
         <div class="form-group" style="margin-bottom: 0;">
-          <label for="pitch-bonus" style="font-size: 0.8rem; color: #475569;">3. While trying to collect/achieve...</label>
+          <label for="pitch-bonus" style="font-size: 0.8rem; color: #475569;">3. While trying to collect...</label>
           <input type="text" id="pitch-bonus" value="golden energy stars for bonus points">
         </div>
       </div>
 
-      <h2>2. Tailored Rules & Progression</h2>
+      <h2>2. Rules & Progression</h2>
       <div class="form-group">
         <label for="progression">How does the game get harder? (Tailored to Genre)</label>
         <select id="progression"></select>
@@ -489,7 +489,7 @@
           <select id="control-scheme">
             <option value="Tap anywhere on screen to jump / change direction">Tap anywhere on screen</option>
             <option value="Tap left half of screen to move left, right half for right">Left / Right screen taps</option>
-            <option value="Swipe Up/Down/Left/Right to dash or change lanes">Swipe gestures</option>
+            <option value="Swipe Up/Down/Left/Right to dash or change lanes">Swipe to move</option>
             <option value="Drag finger anywhere and player smoothly follows">Drag & follow finger</option>
             <option value="On-screen virtual left/right buttons at the bottom">On-screen virtual buttons</option>
           </select>
@@ -514,7 +514,7 @@
       </div>
 
       <div class="form-group">
-        <label>Visual Polish ("Juice")</label>
+        <label>Visual Polish</label>
         <div class="checkbox-group">
           <label class="checkbox-item">
             <input type="checkbox" class="juice-cb" value="Particle Bursts on explosions/collections" checked>
@@ -543,7 +543,7 @@
 
     <div class="panel output-panel">
       <div class="output-header">
-        <h2>Generated Prompt <span class="edit-badge">✏️ Fully Editable</span></h2>
+        <h2>Generated Prompt <span class="edit-badge">✏️ Editable</span></h2>
         <button class="btn-copy" id="copy-btn">📋 Copy Prompt</button>
       </div>
       <textarea id="markdown-output" spellcheck="false">Generating markdown...</textarea>
@@ -580,13 +580,13 @@
         ],
         scoring: [
           "+1 point per meter traveled, +5 points per coin collected.",
-          "Combo multiplier for catching consecutive coins without missing.",
+          "Combo multiplier for catching consecutive items without missing.",
           "+25 bonus points for performing near-miss dodges."
         ],
         loss: [
           "1-Hit Sudden Death: Tripping on a barrier or falling into a pit.",
-          "Stamina Depletion: Must constantly collect energy or slow to a halt.",
-          "3-Collision Limit before the chasing enemy catches you."
+          "Stamina/health depletion.",
+          "3-Collision Limit."
         ]
       },
       "Platformer (Side-Scroller)": {
@@ -607,12 +607,12 @@
           "Level timer hits 0 before reaching the exit."
         ]
       },
-      "Top-Down Space Shooter": {
+      "Top-Down Shooter": {
         player: "starfighter ship", obstacle: "alien attack squadrons", bonus: "weapon upgrades and shields",
         progression: [
           "Enemy waves get larger and shoot denser projectile formations.",
-          "A massive Boss Ship with unique attack patterns spawns every 5 waves.",
-          "Asteroid fields drift across the screen, limiting movement space."
+          "A massive Enemy Boss with unique attack patterns spawns every 5 waves.",
+          "Obstacle fields drift across the screen, limiting movement space."
         ],
         scoring: [
           "+10 points per basic enemy destroyed, +100 per boss defeated.",
@@ -620,9 +620,9 @@
           "+50 points for catching falling supply drops."
         ],
         loss: [
-          "Ship armor depleted (0 HP) after taking enemy hits.",
-          "Letting more than 5 enemy ships breach the bottom of the screen.",
-          "Collision with a massive asteroid or boss unit."
+          "Health depleted (0 HP) after taking enemy hits.",
+          "Letting more than 5 enemies breach the bottom of the screen.",
+          "Collision with a massive obstacle or enemy boss."
         ]
       },
       "Falling Block Catcher": {
@@ -874,8 +874,8 @@ ${juiceList}
 
 ---
 
-## ⚙️ Section 6: Technical Requirements for Gemini (DO NOT EDIT)
-**TO THE AI GENERATOR (GEMINI):**
+## ⚙️ Section 6: Technical Requirements for AI/LLM (DO NOT EDIT)
+**TO THE AI GENERATOR:**
 When generating the game from this specification, you must strictly adhere to the following technical architecture:
 
 1. **Single File Delivery:** Output EXACTLY ONE valid HTML file (\`index.html\`). All CSS must be inside \`<style>\` tags, and all JavaScript must be inside \`<script>\` tags. Do not reference external stylesheets, scripts, images, or audio files. Write complete, production-ready code without placeholder comments like \`// TODO\`.
