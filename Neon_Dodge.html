@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Neon Orbit Dodge</title>
+    <style>
+        :root {
+            --neon-cyan: #00f3ff;
+            --neon-magenta: #ff007f;
+            --neon-purple: #9d4edd;
+            --dark-bg: #03001e;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: var(--dark-bg);
+            touch-action: none;
+            user-select: none;
+            -webkit-user-select: none;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        canvas {
+            display: block;
+            width: 100vw;
+            height: 100vh;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1;
+        }
+
+        /* UI Overlays */
+        .ui-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 2;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-sizing: border-box;
+            padding: env(safe-area-inset-top, 20px) 20px env(safe-area-inset-bottom, 20px) 20px;
+        }
+
+        .interactive {
+            pointer-events: auto;
+        }
+
+        /* Top Bar / HUD */
+        .hud {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+        }
+
+        .score-display {
+            color: #fff;
+            font-size: 32px;
+            font-weight: 800;
+            text-shadow: 0 0 10px var(--neon-cyan);
+            flex-grow: 1;
+            text-align: center;
+        }
+
+        .mute-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid var(--neon-cyan);
+            color: #fff;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(0, 243, 255, 0.3);
+            transition: transform 0.1s ease;
+        }
+        .mute-btn:active {
+            transform: scale(0.9);
+        }
+
+        /* Screens Screens (Menu / Game Over) */
+        .screen-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(3, 0, 30, 0.85);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 3;
+            pointer-events: auto;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            text-align: center;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .screen-overlay.active {
+            opacity: 1;
+        }
+
+        h1 {
+            color: #fff;
+            font-size: 42px;
+            margin: 0 0 10px 0;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 900;
+            text-shadow: 0 0 20px var(--neon-cyan), 0 0 40px var(--neon-purple);
+            animation: pulse 2s infinite alternate;
+        }
+
+        @keyframes pulse {
+            0% { text-shadow: 0 0 15px var(--neon-cyan), 0 0 30px var(--neon-purple); }
+            100% { text-shadow: 0 0 25px var(--neon-cyan), 0 0 50px var(--neon-magenta); }
+        }
+
+        .instructions {
+            color: #b0b0b0;
+            font-size: 16px;
+            margin-bottom: 40px;
+            max-width: 280px;
+            line-height: 1.4;
+        }
+
+        .high-score-label {
+            color: var(--neon-magenta);
+            font-size: 18px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+
+        .cta-prompt {
+            color: #fff;
+            font-size: 20px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 30px;
+            animation: blink 1.2s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+
+        .btn-action {
+            background: linear-gradient(45deg, var(--neon-cyan), var(--neon-purple));
+            border: none;
+            color: white;
+            padding: 15px 40px;
+            font-size: 20px;
+            font-weight: bold;
+            border-radius: 30px;
+            text-transform: uppercase;
+            box-shadow: 0 0 20px rgba(0, 243, 255, 0.5);
+            cursor: pointer;
+            margin-top: 25px;
+            transition: transform 0.1s ease;
+        }
+        .btn-action:active {
+            transform: scale(0.95);
+        }
+
+        .new-high-banner {
+            background: var(--neon-magenta);
+            color: white;
+            padding: 5px 15px;
+            font-size: 14px;
+            font-weight: bold;
+            border-radius: 4px;
+            margin-bottom: 15px;
+            box-shadow: 0 0 15px var(--neon-magenta);
+            animation: scaleIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes scaleIn {
+            from { transform: scale(0); }
+            to { transform: scale(1); }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="gameCanvas"></canvas>
+
+    <div class="ui-layer">
+        <div class="hud">
+            <div style="width:44px;"></div> <div id="scoreDisplay" class="score-display hidden">0</div>
+            <button id="muteBtn" class="mute-btn interactive">🔊</button>
+        </div>
+    </div>
+
+    <div id="mainMenu" class="screen-overlay active">
+        <h1>Neon Orbit</h1>
+        <div class="high-score-label">High Score: <span id="menuHighScore">0</span></div>
+        <p class="instructions">Tap screen to flip orbit direction. Avoid magenta lasers, collect stars.</p>
+        <div class="cta-prompt">Tap Anywhere to Start</div>
+    </div>
+
+    <div id="gameOverScreen" class="screen-overlay hidden">
+        <div id="newHighScoreBanner" class="new-high-banner hidden">NEW HIGH SCORE!</div>
+        <h1>Game Over</h1>
+        <div class="high-score-label" style="color: #fff; opacity:0.7;">Final Score: <span id="finalScore">0</span></div>
+        <div class="high-score-label">Best: <span id="gameHighScore">0</span></div>
+        <button id="restartBtn" class="btn-action">Play Again</button>
+    </div>
+
+    <script>
+        // --- GAME CONFIGURATION ---
+        const CONFIG = {
+            baseOrbitRadius: 100,      // Scaled automatically based on viewport size
+            playerSize: 12,            // Radius of player orb
+            baseSpeed: 2.2,            // Base orbital movement speed (rad/s)
+            speedIncrement: 0.4,       // Speed added every 10 seconds
+            spawnIntervalBase: 1200,   // Base obstacle spawn rate (ms)
+            spawnIntervalMin: 500,     // Minimum obstacle spawn rate cap
+            starSpawnChance: 0.35,     // Chance of star spawning alongside an obstacle
+        };
+
+        // --- AUDIO CONTROLLER (Web Audio API Synthesizer) ---
+        class AudioController {
+            constructor() {
+                this.ctx = null;
+                this.isMuted = false;
+            }
+
+            init() {
+                if (!this.ctx) {
+                    this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
+
+            playTap() {
+                if (this.isMuted || !this.ctx) return;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(440, this.ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(880, this.ctx.currentTime + 0.08);
+                gain.gain.setValueAtTime(0.15, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.08);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start();
+                osc.stop(this.ctx.currentTime + 0.08);
+            }
+
+            playCollect() {
+                if (this.isMuted || !this.ctx) return;
+                const now = this.ctx.currentTime;
+                // High tone note 1
+                const osc1 = this.ctx.createOscillator();
+                const gain1 = this.ctx.createGain();
+                osc1.type = 'triangle';
+                osc1.frequency.setValueAtTime(523.25, now); // C5
+                gain1.gain.setValueAtTime(0.2, now);
+                gain1.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
+                osc1.connect(gain1);
+                gain1.connect(this.ctx.destination);
+                osc1.start(now);
+                osc1.stop(now + 0.1);
+
+                // High tone note 2 (Arpeggio style)
+                const osc2 = this.ctx.createOscillator();
+                const gain2 = this.ctx.createGain();
+                osc2.type = 'triangle';
+                osc2.frequency.setValueAtTime(659.25, now + 0.08); // E5
+                gain2.gain.setValueAtTime(0.2, now + 0.08);
+                gain2.gain.exponentialRampToValueAtTime(0.01, now + 0.2);
+                osc2.connect(gain2);
+                gain2.connect(this.ctx.destination);
+                osc2.start(now + 0.08);
+                osc2.stop(now + 0.2);
+            }
+
+            playExplosion() {
+                if (this.isMuted || !this.ctx) return;
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(180, now);
+                osc.frequency.linearRampToValueAtTime(40, now + 0.4);
+                gain.gain.setValueAtTime(0.3, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start();
+                osc.stop(now + 0.4);
+            }
+        }
+
+        const audio = new AudioController();
+
+        // --- GAME ENGINE ---
+        class Game {
+            constructor() {
+                this.canvas = document.getElementById('gameCanvas');
+                this.ctx = this.canvas.getContext('2d');
+                
+                this.state = 'MENU'; // MENU, PLAYING, GAMEOVER
+                this.score = 0;
+                this.highScore = parseInt(localStorage.getItem('neon_highScore')) || 0;
+                
+                this.lastTime = 0;
+                this.gameTime = 0;
+                this.speedModifier = 1.0;
+                this.nextDifficultyTick = 10; // upgrade every 10 seconds
+                this.spawnTimer = 0;
+
+                // Layout math centers
+                this.centerX = 0;
+                this.centerY = 0;
+                this.orbitRadius = 0;
+
+                // Screen shake parameters
+                this.shakeDuration = 0;
+                this.shakeIntensity = 0;
+
+                // Game Objects arrays
+                this.player = null;
+                this.obstacles = [];
+                this.collectibles = [];
+                this.particles = [];
+                this.popups = [];
+
+                this.setupDOM();
+                this.resizeCanvas();
+                window.addEventListener('resize', () => this.resizeCanvas());
+                
+                // Track timing for score updates (1 point / sec)
+                this.scoreTimer = 0;
+
+                // Kickoff RAF loop
+                requestAnimationFrame((t) => this.loop(t));
+            }
+
+            setupDOM() {
+                this.dom = {
+                    mainMenu: document.getElementById('mainMenu'),
+                    gameOverScreen: document.getElementById('gameOverScreen'),
+                    scoreDisplay: document.getElementById('scoreDisplay'),
+                    menuHighScore: document.getElementById('menuHighScore'),
+                    gameHighScore: document.getElementById('gameHighScore'),
+                    finalScore: document.getElementById('finalScore'),
+                    newHighScoreBanner: document.getElementById('newHighScoreBanner'),
+                    muteBtn: document.getElementById('muteBtn'),
+                    restartBtn: document.getElementById('restartBtn')
+                };
+
+                this.dom.menuHighScore.textContent = this.highScore;
+
+                // Setup unified Touch/Click interactions
+                const handleAction = (e) => {
+                    e.preventDefault();
+                    audio.init();
+                    this.onInputTrigger();
+                };
+
+                window.addEventListener('touchstart', handleAction, { passive: false });
+                window.addEventListener('mousedown', (e) => {
+                    if (e.target.closest('.interactive')) return; // Avoid capturing button press events
+                    handleAction(e);
+                });
+
+                // Mute toggle setup
+                this.dom.muteBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    audio.isMuted = !audio.isMuted;
+                    this.dom.muteBtn.textContent = audio.isMuted ? '🔇' : '🔊';
+                });
+                this.dom.muteBtn.addEventListener('touchstart', (e) => e.stopPropagation());
+
+                // Restart button click
+                this.dom.restartBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    this.startRound();
+                });
+                this.dom.restartBtn.addEventListener('touchstart', (e) => e.stopPropagation());
+            }
+
+            resizeCanvas() {
+                const dpr = window.devicePixelRatio || 1;
+                const width = window.innerWidth;
+                const height = window.innerHeight;
+                
+                this.canvas.width = width * dpr;
+                this.canvas.height = height * dpr;
+                this.ctx.scale(dpr, dpr);
+
+                this.centerX = width / 2;
+                this.centerY = height / 2;
+                // Scale orbit sizing adaptively dynamically to fit phone dimensions comfortably
+                this.orbitRadius = Math.min(width, height) * 0.32;
+                if(this.orbitRadius < 80) this.orbitRadius = 80;
+            }
+
+            onInputTrigger() {
+                if (this.state === 'MENU') {
+                    this.startRound();
+                } else if (this.state === 'PLAYING') {
+                    if (this.player) {
+                        this.player.flipDirection();
+                        audio.playTap();
+                    }
+                }
+            }
+
+            startRound() {
+                this.score = 0;
+                this.gameTime = 0;
+                this.speedModifier = 1.0;
+                this.nextDifficultyTick = 10;
+                this.scoreTimer = 0;
+                this.spawnTimer = 0;
+                
+                this.obstacles = [];
+                this.collectibles = [];
+                this.particles = [];
+                this.popups = [];
+
+                this.player = new Player(this.orbitRadius, CONFIG.playerSize);
+                
+                this.dom.scoreDisplay.textContent = "0";
+                this.dom.scoreDisplay.classList.remove('hidden');
+                this.dom.mainMenu.classList.remove('active');
+                this.dom.gameOverScreen.classList.remove('active');
+                setTimeout(() => {
+                    this.dom.gameOverScreen.classList.add('hidden');
+                    this.dom.mainMenu.classList.add('hidden');
+                }, 300);
+
+                this.state = 'PLAYING';
+            }
+
+            triggerGameOver() {
+                this.state = 'GAMEOVER';
+                audio.playExplosion();
+                this.triggerShake(15, 0.4);
+
+                // Create explosion burst effect
+                for (let i = 0; i < 40; i++) {
+                    this.particles.push(new Particle(
+                        this.centerX + this.player.x,
+                        this.centerY + this.player.y,
+                        '#00f3ff',
+                        true
+                    ));
+                }
+
+                // High score calculations
+                let isNewHigh = false;
+                if (this.score > this.highScore) {
+                    this.highScore = this.score;
+                    localStorage.setItem('neon_highScore', this.highScore);
+                    isNewHigh = true;
+                }
+
+                // Render metrics inside DOM
+                this.dom.finalScore.textContent = this.score;
+                this.dom.gameHighScore.textContent = this.highScore;
+                this.dom.menuHighScore.textContent = this.highScore;
+
+                if (isNewHigh) {
+                    this.dom.newHighScoreBanner.classList.remove('hidden');
+                } else {
+                    this.dom.newHighScoreBanner.classList.add('hidden');
+                }
+
+                this.dom.gameOverScreen.classList.remove('hidden');
+                setTimeout(() => this.dom.gameOverScreen.classList.add('active'), 50);
+            }
+
+            triggerShake(intensity, duration) {
+                this.shakeIntensity = intensity;
+                this.shakeDuration = duration;
+            }
+
+            spawnThreats() {
+                // Determine layout details
+                // Lasers converge toward center from outer screen boundary
+                const edgeAngle = Math.random() * Math.PI * 2;
+                const distanceOffscreen = Math.max(window.innerWidth, window.innerHeight) * 0.8;
+                
+                // Target location near player space or generic orbit arc
+                const targetAngle = edgeAngle + Math.PI + (Math.random() - 0.5) * 0.5;
+                
+                this.obstacles.push(new Obstacle(edgeAngle, distanceOffscreen, targetAngle, this.orbitRadius));
+
+                // Chance to spawn collectibles nearby
+                if (Math.random() < CONFIG.starSpawnChance) {
+                    const starAngle = Math.random() * Math.PI * 2;
+                    // Spawn explicitly inline around the orbit lane
+                    this.collectibles.push(new Collectible(starAngle, this.orbitRadius));
+                }
+            }
+
+            update(dt) {
+                if (this.shakeDuration > 0) {
+                    this.shakeDuration -= dt;
+                }
+
+                // Keep systems running during explosions
+                this.particles.forEach(p => p.update(dt));
+                this.particles = this.particles.filter(p => p.alive);
+
+                this.popups.forEach(p => p.update(dt));
+                this.popups = this.popups.filter(p => p.alive);
+
+                if (this.state !== 'PLAYING') return;
+
+                this.gameTime += dt;
+                this.scoreTimer += dt;
+
+                // Award points systematically per second survived
+                if (this.scoreTimer >= 1.0) {
+                    this.score += 1;
+                    this.scoreTimer -= 1.0;
+                    this.dom.scoreDisplay.textContent = this.score;
+                    this.popups.push(new ScorePopup(this.player.x, this.player.y - 20, "+1", "#fff"));
+                }
+
+                // Scale difficulty parameters every 10 second milestone
+                if (this.gameTime >= this.nextDifficultyTick) {
+                    this.speedModifier += CONFIG.speedIncrement;
+                    this.nextDifficultyTick += 10;
+                }
+
+                // Object Management
+                this.player.update(dt, this.speedModifier);
+
+                // Handle spawning timing loop dynamically
+                this.spawnTimer += dt * 1000;
+                const currentSpawnInterval = Math.max(
+                    CONFIG.spawnIntervalBase - (this.speedModifier * 120), 
+                    CONFIG.spawnIntervalMin
+                );
+
+                if (this.spawnTimer >= currentSpawnInterval) {
+                    this.spawnThreats();
+                    this.spawnTimer = 0;
+                }
+
+                // Update Obstacles
+                this.obstacles.forEach(obs => obs.update(dt, this.speedModifier));
+                this.obstacles = this.obstacles.filter(obs => obs.alive);
+
+                // Update Collectibles
+                this.collectibles.forEach(col => col.update(dt));
+                this.collectibles = this.collectibles.filter(col => col.alive);
+
+                // --- COLLISION LOGIC ---
+                const px = this.player.x;
+                const py = this.player.y;
+
+                // Collectible checks
+                this.collectibles.forEach(col => {
+                    const dx = col.x - px;
+                    const dy = col.y - py;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    if (dist < (CONFIG.playerSize + col.size)) {
+                        col.alive = false;
+                        this.score += 5;
+                        this.dom.scoreDisplay.textContent = this.score;
+                        audio.playCollect();
+                        this.popups.push(new ScorePopup(col.x, col.y - 15, "+5", '#ff007f'));
+                        
+                        // Particle burst on collections
+                        for (let i = 0; i < 12; i++) {
+                            this.particles.push(new Particle(this.centerX + col.x, this.centerY + col.y, '#ff007f', false));
+                        }
+                    }
+                });
+
+                // Laser obstacle collision check (Line segment checking vs player circle)
+                this.obstacles.forEach(obs => {
+                    if (obs.checkCollision(px, py, CONFIG.playerSize)) {
+                        this.triggerGameOver();
+                    }
+                });
+            }
+
+            render() {
+                // Clear background with translucent layer to create a soft neon blur vector trail
+                this.ctx.fillStyle = 'rgba(3, 0, 30, 0.25)';
+                this.ctx.fillRect(0, 0, window.innerWidth, window.innerHeight);
+
+                this.ctx.save();
+                
+                // Screen shake transformation
+                if (this.shakeDuration > 0) {
+                    const dx = (Math.random() - 0.5) * this.shakeIntensity;
+                    const dy = (Math.random() - 0.5) * this.shakeIntensity;
+                    this.ctx.translate(dx, dy);
+                }
+
+                // Draw background design grid structure subtly
+                this.drawBackgroundEffects();
+
+                // Center transformations
+                this.ctx.translate(this.centerX, this.centerY);
+
+                // Draw Track Line
+                this.ctx.beginPath();
+                this.ctx.arc(0, 0, this.orbitRadius, 0, Math.PI * 2);
+                this.ctx.strokeStyle = 'rgba(0, 243, 255, 0.08)';
+                this.ctx.lineWidth = 4;
+                this.ctx.stroke();
+
+                // Draw Entities
+                this.collectibles.forEach(col => col.draw(this.ctx));
+                this.obstacles.forEach(obs => obs.draw(this.ctx));
+                if (this.state === 'PLAYING') {
+                    this.player.draw(this.ctx);
+                }
+
+                this.ctx.restore();
+
+                // Independent context items rendered using absolute global viewport coordinates
+                this.particles.forEach(p => p.draw(this.ctx));
+                this.popups.forEach(p => p.draw(this.ctx, this.centerX, this.centerY));
+            }
+
+            drawBackgroundEffects() {
+                // Gentle pulsing ambient center light core glow
+                const pulseScale = 1 + Math.sin(this.gameTime * 2) * 0.05;
+                const glowRad = this.orbitRadius * 0.6 * pulseScale;
+                const gradient = this.ctx.createRadialGradient(
+                    this.centerX, this.centerY, 0, 
+                    this.centerX, this.centerY, glowRad
+                );
+                gradient.addColorStop(0, 'rgba(157, 78, 221, 0.12)');
+                gradient.addColorStop(1, 'rgba(3, 0, 30, 0)');
+                this.ctx.fillStyle = gradient;
+                this.ctx.fillRect(this.centerX - glowRad, this.centerY - glowRad, glowRad * 2, glowRad * 2);
+            }
+
+            loop(timestamp) {
+                if (!this.lastTime) this.lastTime = timestamp;
+                let dt = (timestamp - this.lastTime) / 1000;
+                
+                // Cap delta time to safeguard mechanics during sudden background freeze anomalies
+                if (dt > 0.1) dt = 0.1; 
+                this.lastTime = timestamp;
+
+                this.update(dt);
+                this.render();
+
+                requestAnimationFrame((t) => this.loop(t));
+            }
+        }
+
+        // --- PLAYER ORB ---
+        class Player {
+            constructor(orbitRadius, size) {
+                this.orbitRadius = orbitRadius;
+                this.size = size;
+                this.angle = 0;
+                this.direction = 1; // 1 = clockwise, -1 = counter-clockwise
+                this.x = 0;
+                this.y = 0;
+                this.updateCoords();
+                
+                // Track dynamic trailing parameters
+                this.trail = [];
+                this.maxTrailLength = 8;
+            }
+
+            updateCoords() {
+                this.x = Math.cos(this.angle) * this.orbitRadius;
+                this.y = Math.sin(this.angle) * this.orbitRadius;
+            }
+
+            flipDirection() {
+                this.direction *= -1;
+            }
+
+            update(dt, speedMod) {
+                this.trail.push({x: this.x, y: this.y});
+                if (this.trail.length > this.maxTrailLength) {
+                    this.trail.shift();
+                }
+
+                const speed = CONFIG.baseSpeed * speedMod;
+                this.angle += speed * this.direction * dt;
+                this.updateCoords();
+            }
+
+            draw(ctx) {
+                // Draw trailing glowing path
+                for (let i = 0; i < this.trail.length; i++) {
+                    const pt = this.trail[i];
+                    const opacity = (i + 1) / this.trail.length * 0.35;
+                    const size = this.size * ((i + 1) / this.trail.length);
+                    ctx.beginPath();
+                    ctx.arc(pt.x, pt.y, size, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(0, 243, 255, ${opacity})`;
+                    ctx.fill();
+                }
+
+                // Core structural configuration
+                ctx.save();
+                ctx.shadowBlur = 15;
+                ctx.shadowColor = '#00f3ff';
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = '#ffffff';
+                ctx.fill();
+
+                // Outer decorative styling ring
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size + 2, 0, Math.PI * 2);
+                ctx.strokeStyle = '#00f3ff';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+                ctx.restore();
+            }
+        }
+
+        // --- HAZARD / LASER OBSTACLE ---
+        class Obstacle {
+            constructor(angle, startDistance, targetAngle, orbitRadius) {
+                this.angle = angle;
+                this.distance = startDistance;
+                this.speed = 220; // Move pixels per second
+                this.targetAngle = targetAngle;
+                this.orbitRadius = orbitRadius;
+                this.alive = true;
+
+                // Length details vectoring line elements
+                this.length = 65;
+
+                // Derived locations
+                this.x = Math.cos(angle) * this.distance;
+                this.y = Math.sin(angle) * this.distance;
+
+                // Vector trajectories calculation values
+                this.vx = Math.cos(targetAngle) * this.speed;
+                this.vy = Math.sin(targetAngle) * this.speed;
+            }
+
+            update(dt, speedMod) {
+                const currentSpeedMod = 1.0 + (speedMod - 1.0) * 0.5; // Scale speed gracefully
+                this.x += this.vx * currentSpeedMod * dt;
+                this.y += this.vy * currentSpeedMod * dt;
+
+                // Clean up tracking once element ranges vastly out of bounds
+                const distFromCenter = Math.sqrt(this.x * this.x + this.y * this.y);
+                if (distFromCenter > Math.max(window.innerWidth, window.innerHeight) * 1.5 && distFromCenter > this.distance) {
+                    this.alive = false;
+                }
+            }
+
+            draw(ctx) {
+                ctx.save();
+                ctx.shadowBlur = 12;
+                ctx.shadowColor = '#ff007f';
+                
+                // Track line drawing setup
+                const angleRad = Math.atan2(this.vy, this.vx);
+                const tailX = this.x - Math.cos(angleRad) * this.length;
+                const tailY = this.y - Math.sin(angleRad) * this.length;
+
+                ctx.beginPath();
+                ctx.moveTo(tailX, tailY);
+                ctx.lineTo(this.x, this.y);
+                ctx.strokeStyle = '#ff007f';
+                ctx.lineWidth = 4;
+                ctx.lineCap = 'round';
+                ctx.stroke();
+
+                // Core inner bright light laser component strip
+                ctx.beginPath();
+                ctx.moveTo(tailX, tailY);
+                ctx.lineTo(this.x, this.y);
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+
+                ctx.restore();
+            }
+
+            // Perform distance vector mathematics checking for precise point to segment interaction checks
+            checkCollision(px, py, pradius) {
+                const angleRad = Math.atan2(this.vy, this.vx);
+                const x1 = this.x - Math.cos(angleRad) * this.length;
+                const y1 = this.y - Math.sin(angleRad) * this.length;
+                const x2 = this.x;
+                const y2 = this.y;
+
+                const A = px - x1;
+                const B = py - y1;
+                const C = x2 - x1;
+                const D = y2 - y1;
+
+                const dot = A * C + B * D;
+                const lenSq = C * C + D * D;
+                let param = -1;
+                
+                if (lenSq !== 0) param = dot / lenSq;
+
+                let xx, yy;
+
+                if (param < 0) {
+                    xx = x1;
+                    yy = y1;
+                } else if (param > 1) {
+                    xx = x2;
+                    yy = y2;
+                } else {
+                    xx = x1 + param * C;
+                    yy = y1 + param * D;
+                }
+
+                const dx = px - xx;
+                const dy = py - yy;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+
+                return distance < (pradius + 2); // Buffered safe clearance
+            }
+        }
+
+        // --- COLLECTIBLE STAR ---
+        class Collectible {
+            constructor(angle, orbitRadius) {
+                // Vary positions randomly within orbit bounds for interactive range layouts
+                const variance = (Math.random() - 0.5) * 30; 
+                this.radius = orbitRadius + variance;
+                this.angle = angle;
+                this.size = 7;
+                this.alive = true;
+                this.pulseTime = Math.random() * 5;
+
+                this.x = Math.cos(this.angle) * this.radius;
+                this.y = Math.sin(this.angle) * this.radius;
+            }
+
+            update(dt) {
+                this.pulseTime += dt * 5;
+            }
+
+            draw(ctx) {
+                ctx.save();
+                ctx.shadowBlur = 10;
+                ctx.shadowColor = '#00f3ff';
+                
+                const currentSize = this.size + Math.sin(this.pulseTime) * 2;
+
+                // Draw geometry star pattern shapes
+                ctx.translate(this.x, this.y);
+                ctx.rotate(this.pulseTime * 0.2);
+                ctx.beginPath();
+                for (let i = 0; i < 5; i++) {
+                    ctx.lineTo(Math.cos((18 + i * 72) * Math.PI / 180) * currentSize, Math.sin((18 + i * 72) * Math.PI / 180) * currentSize);
+                    ctx.lineTo(Math.cos((54 + i * 72) * Math.PI / 180) * (currentSize/2), Math.sin((54 + i * 72) * Math.PI / 180) * (currentSize/2));
+                }
+                ctx.closePath();
+                ctx.fillStyle = '#00f3ff';
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        // --- FX PARTICLE SYSTEM ---
+        class Particle {
+            constructor(x, y, color, highExplosion) {
+                this.x = x;
+                this.y = y;
+                this.color = color;
+                this.alive = true;
+                this.life = 1.0;
+                this.decay = 1.5 + Math.random() * 2;
+                
+                const velocityFactor = highExplosion ? 160 : 70;
+                const angle = Math.random() * Math.PI * 2;
+                const speed = Math.random() * velocityFactor + 30;
+
+                this.vx = Math.cos(angle) * speed;
+                this.vy = Math.sin(angle) * speed;
+                this.size = Math.random() * 3 + 1.5;
+            }
+
+            update(dt) {
+                this.x += this.vx * dt;
+                this.y += this.vy * dt;
+                this.life -= this.decay * dt;
+                if (this.life <= 0) this.alive = false;
+            }
+
+            draw(ctx) {
+                if (!this.alive) return;
+                ctx.save();
+                ctx.globalAlpha = this.life;
+                ctx.shadowBlur = 6;
+                ctx.shadowColor = this.color;
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        // --- FLOATING TEXT POPUPS ---
+        class ScorePopup {
+            constructor(x, y, text, color) {
+                this.x = x;
+                this.y = y;
+                this.text = text;
+                this.color = color;
+                this.life = 1.0;
+                this.alive = true;
+                this.speedY = -40; // float up
+            }
+
+            update(dt) {
+                this.y += this.speedY * dt;
+                this.life -= 1.8 * dt;
+                if (this.life <= 0) this.alive = false;
+            }
+
+            draw(ctx, cx, cy) {
+                ctx.save();
+                ctx.globalAlpha = this.life;
+                ctx.fillStyle = this.color;
+                ctx.font = 'bold 16px sans-serif';
+                ctx.textAlign = 'center';
+                // Render text context relative to world positions
+                ctx.fillText(this.text, cx + this.x, cy + this.y);
+                ctx.restore();
+            }
+        }
+
+        // Initialize engine setup once loading cycle completes
+        window.onload = () => {
+            new Game();
+        };
+    </script>
+</body>
+</html>
